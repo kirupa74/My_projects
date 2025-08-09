@@ -1,0 +1,59 @@
+import tkinter as tk
+from tkinter import filedialog
+import hashlib
+
+def generate_signature(data):
+    hasher = hashlib.sha256()
+    hasher.update(data)
+    return hasher.hexdigest()
+
+def scan_file_for_malware(file_path, target_hash1, target_hash2):
+    try:
+        # Read the contents of the file in binary mode
+        with open(file_path, 'rb') as file:
+            file_content = file.read()
+
+        # Generate the signature for the file content
+        file_signature = generate_signature(file_content)
+
+        # Compare with the target hashes
+        if file_signature == target_hash1 or file_signature == target_hash2:
+            result_label.config(text=f"The file {file_path} contains Malware.")
+        else:
+            result_label.config(text=f"The file {file_path} does not contain Malware.")
+
+    except FileNotFoundError:
+        result_label.config(text=f"Error: File '{file_path}' not found.")
+    except Exception as e:
+        result_label.config(text=f"Error: {e}")
+
+def open_file_dialog():
+    file_path = filedialog.askopenfilename(title="Select a File")
+    if file_path:
+        label.config(text=f"Selected File: {file_path}")
+        
+        # Replace these with the target SHA256 hash values
+        target_hash1 = "825ac8098f27f8eafa80b599765097df5176580a34e928f36466a5a029a58ee6"
+        target_hash2 = "bc74ad354f0c85d1879df91c2b10d78d9802f8719a2b064fd6fcf5f73db507da"
+        
+        # Call the function to scan the file for the target hashes
+        scan_file_for_malware(file_path, target_hash1, target_hash2)
+
+# Create the main window
+root = tk.Tk()
+root.title("File Selector")
+
+# Create a button to open the file dialog
+button = tk.Button(root, text="Select File", command=open_file_dialog)
+button.pack(pady=10)
+
+# Create a label to display the selected file path
+label = tk.Label(root, text="Selected File: ")
+label.pack(pady=10)
+
+# Create a label to display the result of the scan
+result_label = tk.Label(root, text="")
+result_label.pack(pady=10)
+
+# Run the Tkinter event loop
+root.mainloop()
